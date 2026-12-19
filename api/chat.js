@@ -68,7 +68,7 @@ async function askGemini(prompt) {
     headers: { "content-type": "application/json", authorization: `Bearer ${process.env.GEMINI_API_KEY}` },
     body: JSON.stringify({
       model: process.env.GEMINI_MODEL || "gemini-3.5-flash",
-      max_tokens: 400,
+      max_tokens: 4096, // Gemini "thinks" first and that counts toward this limit
       response_format: { type: "json_object" },
       messages: [{ role: "user", content: prompt }],
     }),
@@ -93,6 +93,28 @@ function parseAnswer(text) {
   return { reply: text.trim() || FALLBACK_REPLY, suggestBooking: false };
 }
 
+function provider() {
+  if (process.env.ANTHROPIC_API_KEY) return { name: "anthropic", ask: askAnthropic };
+  if (process.env.OPENAI_API_KEY) return { name: "openai", ask: askOpenAI };
+  if (process.env.GEMINI_API_KEY) return { name: "gemini", ask: askGemini };
+  return null;
+}
+
+// GET /api/chat — health check: which AI key is set, and whether one tiny test call works.
+// Never returns the key itself.
+export async function GET(request) {
+  const ip = (request.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
+  if (rateLimited(ip)) return Response.json({ ok: false, error: "rate limited" }, { status: 429 });
+  const p = provider();
+  if (!p) return Response.json({ ok: false, provider: "none", error: "No GEMINI_API_KEY / ANTHROPIC_API_KEY / OPENAI_API_KEY set (remember to Redeploy after adding it)" });
+  try {
+    const text = await p.ask('Reply with exactly this JSON: {"reply":"ok","suggest_booking":false}');
+    return Response.json({ ok: Boolean(text.trim()), provider: p.name, sample: text.slice(0, 200) });
+  } catch (error) {
+    return Response.json({ ok: false, provider: p.name, error: String(error.message).slice(0, 500) });
+  }
+}
+
 export async function POST(request) {
   let body;
   try {
@@ -108,14 +130,13 @@ export async function POST(request) {
 
   const prompt = buildPrompt(input.history, input.message);
   try {
-    let text;
-    if (process.env.ANTHROPIC_API_KEY) text = await askAnthropic(prompt);
-    else if (process.env.OPENAI_API_KEY) text = await askOpenAI(prompt);
-    else if (process.env.GEMINI_API_KEY) text = await askGemini(prompt);
-    else {
+    const p = provider();
+    if (!p) {
       console.error("Amanda Bot: no GEMINI_API_KEY, ANTHROPIC_API_KEY or OPENAI_API_KEY set");
       return Response.json({ reply: FALLBACK_REPLY, suggestBooking: false });
     }
+    const text = await p.ask(prompt);
+    if (!text.trim()) console.error(`Amanda Bot: empty answer from ${p.name}`);
     return Response.json(parseAnswer(text));
   } catch (error) {
     console.error("Amanda Bot error:", error.message);
