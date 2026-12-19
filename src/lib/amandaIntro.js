@@ -20,8 +20,8 @@ export const INTRO_SCREENS = [
     id: "point-2",
     image: AMANDA.latte,
     point: 2,
-    headlineParts: ["I've also been the ", "nervous one", " on the other side."],
-    body: "I got interviews or offers at 3 of 5 top investment banks and 2 of 3 top consulting firms. Lots of iced lattes 🧋 a few happy tears.",
+    headlineParts: ["I know the ", "candidate side", " really well."],
+    body: "Interviews or offers at 3 of 5 top banks and 2 of 3 top consulting firms. Not luck, just a lot of prep I can now share with you ✨",
   },
   {
     id: "point-3",
