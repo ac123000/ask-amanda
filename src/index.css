@@ -1,0 +1,282 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 36 100% 96.7%;
+    --foreground: 24 32% 22%;
+    --card: 0 0% 100%;
+    --card-foreground: 24 32% 22%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 24 32% 22%;
+    --primary: 30 100% 61.8%;
+    --primary-foreground: 24 32% 22%;
+    --secondary: 29 100% 85.1%;
+    --secondary-foreground: 24 32% 22%;
+    --muted: 30 100% 92%;
+    --muted-foreground: 26 15% 45%;
+    --accent: 29 100% 85.1%;
+    --accent-foreground: 24 32% 22%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 26 30% 82%;
+    --input: 26 30% 82%;
+    --ring: 22 80% 54.5%;
+    --radius: 0.9rem;
+
+    --cream: 36 100% 96.7%;
+    --gingham: 30 100% 91.4%;
+    --peach: 29 100% 85.1%;
+    --peach-soft: 30 100% 92%;
+    --tangerine: 30 100% 61.8%;
+    --tangerine-deep: 22 80% 54.5%;
+    --cocoa: 24 32% 22%;
+    --warm-gray: 26 15% 55%;
+
+    --font-heading: "Fredoka", "Nunito", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Nunito", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Fredoka", ui-sans-serif, system-ui, sans-serif;
+    --font-hand: "Caveat", ui-rounded, cursive;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+    --chart-1: 30 100% 61.8%;
+    --chart-2: 22 80% 54.5%;
+    --chart-3: 29 100% 85.1%;
+    --chart-4: 24 32% 22%;
+    --chart-5: 26 15% 55%;
+
+    --sidebar-background: 36 100% 96.7%;
+    --sidebar-foreground: 24 32% 22%;
+    --sidebar-primary: 30 100% 61.8%;
+    --sidebar-primary-foreground: 24 32% 22%;
+    --sidebar-accent: 29 100% 85.1%;
+    --sidebar-accent-foreground: 24 32% 22%;
+    --sidebar-border: 26 30% 82%;
+    --sidebar-ring: 22 80% 54.5%;
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: hsl(var(--peach));
+    color: hsl(var(--cocoa));
+  }
+}
+
+@layer components {
+  /* faint peach gingham field behind the framed container */
+  .gingham-field {
+    background-color: hsl(var(--cream));
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        hsl(var(--gingham) / 0.5) 0px,
+        hsl(var(--gingham) / 0.5) 10px,
+        transparent 10px,
+        transparent 20px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        hsl(var(--gingham) / 0.5) 0px,
+        hsl(var(--gingham) / 0.5) 10px,
+        transparent 10px,
+        transparent 20px
+      );
+  }
+
+  .soft-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--peach)) transparent;
+  }
+  .soft-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .soft-scroll::-webkit-scrollbar-thumb {
+    background: hsl(var(--peach));
+    border-radius: 999px;
+  }
+}
+
+@keyframes amanda-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes amanda-sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+
+@keyframes amanda-sweep {
+  from {
+    background-size: 0% 45%;
+  }
+  to {
+    background-size: 100% 45%;
+  }
+}
+
+@keyframes amanda-blink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes amanda-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@layer utilities {
+  .rise-in {
+    animation: amanda-rise 0.55s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  }
+
+  .sway {
+    animation: amanda-sway 6s ease-in-out infinite;
+    transform-origin: 50% 0%;
+  }
+
+  .bob {
+    animation: amanda-bob 1.6s ease-in-out infinite;
+  }
+
+  .blink {
+    animation: amanda-blink 1.2s ease-in-out infinite;
+  }
+
+  .btn-bounce {
+    transition:
+      transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+      box-shadow 0.18s ease,
+      background-color 0.18s ease,
+      border-color 0.18s ease;
+  }
+  .btn-bounce:hover {
+    transform: translateY(-2px);
+  }
+  .btn-bounce:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* peach marker behind a highlighted phrase */
+  .marker {
+    background-image: linear-gradient(hsl(var(--peach)) 0 0);
+    background-repeat: no-repeat;
+    background-position: 0 88%;
+    background-size: 100% 45%;
+    color: hsl(var(--tangerine-deep));
+    font-weight: 600;
+    padding: 0 0.12em;
+    border-radius: 3px;
+  }
+
+  .marker-draw {
+    background-size: 0% 45%;
+    animation: amanda-sweep 0.6s ease-out 0.3s forwards;
+  }
+
+  .line-art {
+    mix-blend-mode: multiply;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .marker-draw {
+    background-size: 100% 45% !important;
+  }
+}
+/* ---- Background options: set BACKGROUND in src/lib/amandaConfig.js ---- */
+@layer components {
+  .bg-field:not([data-bg="gingham"]) { background-attachment: fixed; }
+  .bg-field[data-bg="paper"] {
+    background-color: hsl(38 60% 95%);
+    background-image: radial-gradient(hsl(24 32% 22% / 0.13) 1.2px, transparent 1.4px);
+    background-size: 22px 22px;
+  }
+  .bg-field[data-bg="sunset"] {
+    background-color: hsl(30 100% 94%);
+    background-image:
+      radial-gradient(60% 45% at 10% 8%, hsl(30 100% 80% / 0.9), transparent 70%),
+      radial-gradient(55% 40% at 95% 30%, hsl(345 85% 86% / 0.85), transparent 70%),
+      radial-gradient(70% 50% at 20% 95%, hsl(265 60% 88% / 0.85), transparent 70%),
+      radial-gradient(50% 40% at 90% 90%, hsl(40 100% 82% / 0.8), transparent 70%);
+  }
+  .bg-field[data-bg="notebook"] {
+    background-color: hsl(45 70% 97%);
+    background-image:
+      linear-gradient(90deg, transparent 38px, hsl(355 70% 70% / 0.55) 38px, hsl(355 70% 70% / 0.55) 40px, transparent 40px),
+      repeating-linear-gradient(0deg, transparent 0 27px, hsl(210 55% 75% / 0.45) 27px 28px);
+  }
+  .bg-field[data-bg="polka"] {
+    background-color: hsl(36 100% 96%);
+    background-image:
+      radial-gradient(hsl(30 100% 62% / 0.35) 5px, transparent 5.5px),
+      radial-gradient(hsl(30 100% 62% / 0.35) 5px, transparent 5.5px);
+    background-size: 44px 44px;
+    background-position: 0 0, 22px 22px;
+  }
+  .bg-field[data-bg="tangerine"] {
+    background-color: hsl(28 95% 62%);
+    background-image:
+      radial-gradient(80% 60% at 50% 0%, hsl(36 100% 72% / 0.8), transparent 70%),
+      radial-gradient(hsl(24 32% 22% / 0.08) 1.2px, transparent 1.4px);
+    background-size: auto, 18px 18px;
+  }
+  .bg-field[data-bg="sky"] {
+    background-color: hsl(203 85% 85%);
+    background-image:
+      radial-gradient(28% 12% at 18% 14%, hsl(0 0% 100% / 0.95), transparent 70%),
+      radial-gradient(22% 10% at 80% 28%, hsl(0 0% 100% / 0.9), transparent 70%),
+      radial-gradient(30% 12% at 70% 78%, hsl(0 0% 100% / 0.9), transparent 70%),
+      radial-gradient(24% 10% at 12% 70%, hsl(0 0% 100% / 0.85), transparent 70%),
+      linear-gradient(180deg, hsl(203 85% 80%) 0%, hsl(200 80% 88%) 60%, hsl(30 100% 90%) 100%);
+  }
+  .bg-field[data-bg="sage"] {
+    background-color: hsl(95 22% 88%);
+    background-image:
+      repeating-linear-gradient(45deg, hsl(95 25% 80% / 0.6) 0 2px, transparent 2px 16px);
+  }
+}
+@layer components { .soft-scroll.bg-field { background-attachment: local; } }

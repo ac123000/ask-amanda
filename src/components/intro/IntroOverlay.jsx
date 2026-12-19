@@ -1,0 +1,67 @@
+import { useEffect, useRef, useState } from "react";
+import IntroScreen from "@/components/intro/IntroScreen";
+import { INTRO_SCREENS } from "@/lib/amandaIntro";
+import { BACKGROUND } from "@/lib/amandaConfig";
+import { cn } from "@/lib/utils";
+
+export default function IntroOverlay({ open, onFinish }) {
+  const scrollerRef = useRef(null);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!open || !el) return;
+    const onScroll = () => {
+      const index = Math.round(el.scrollTop / el.clientHeight);
+      setActive(Math.min(INTRO_SCREENS.length - 1, Math.max(0, index)));
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, [open]);
+
+  if (!open) return null;
+
+  const goTo = (index) => {
+    const el = scrollerRef.current;
+    if (el) el.scrollTo({ top: index * el.clientHeight, behavior: "smooth" });
+  };
+
+  return (
+    <div data-bg={BACKGROUND} className={`bg-field ${BACKGROUND === "gingham" ? "gingham-field" : ""} fixed inset-0 z-50`}>
+      <div
+        ref={scrollerRef}
+        className="h-[100dvh] w-full snap-y snap-mandatory overflow-y-auto overscroll-contain"
+      >
+        {INTRO_SCREENS.map((screen, i) => (
+          <IntroScreen
+            key={screen.id}
+            screen={screen}
+            onNext={() => goTo(i + 1)}
+            onFinish={onFinish}
+          />
+        ))}
+      </div>
+
+      <div className="pointer-events-none absolute right-2.5 top-1/2 flex -translate-y-1/2 flex-col items-center gap-2">
+        {INTRO_SCREENS.map((screen, i) => (
+          <span
+            key={screen.id}
+            className={cn(
+              "w-1.5 rounded-full transition-all duration-300",
+              i === active ? "h-4 bg-tangerine-deep" : "h-1.5 bg-cocoa/25",
+            )}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
