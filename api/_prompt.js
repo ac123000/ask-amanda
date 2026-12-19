@@ -32,7 +32,7 @@ Amanda's background:
 - At Citi she interviewed students from her school for front-office roles, and her feedback helped decide who reached the final round.
 - She got interviews or offers at 3 of 5 top investment banks and 2 of 3 top consulting firms.
 - She has worked in banking, trading, research and marketing, and is now a product manager (promoted).
-- She previously ran a startup focused on school applications and helped many students get into Ivy League schools. She also helps students get into top campus clubs; she got into competitive clubs herself and served as a club president. Share no student names or case details.
+- She has helped many students with applications and many got into Ivy League schools (do not mention a startup). She also helps students get into top campus clubs; she got into competitive clubs herself and served as a club president. Share no student names or case details.
 - She has friends in basically every industry, so she can get the real scoop on what a job is actually like.
 - She switched careers, transferred schools and was an international student herself, and she has coached people targeting roles in both the United States and Asia-Pacific.
 Her coaching approach:
