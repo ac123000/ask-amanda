@@ -6,7 +6,7 @@ export const INTRO_SCREENS = [
     id: "opening",
     image: AMANDA.ribbon,
     kicker: "welcome",
-    headlineParts: ["After years of independent coaching, I finally decided to launch my own website."],
+    headlineParts: ["I've been helping people quietly for a while. Now I finally have a website!"],
     note: "hi, I'm Amanda 🧡",
   },
   {
