@@ -1,6 +1,6 @@
 // Vercel serverless function: POST /api/chat
-// Replaces the Base44 server function. Needs ANTHROPIC_API_KEY or OPENAI_API_KEY
-// in Vercel > Project > Settings > Environment Variables.
+// Replaces the Base44 server function. Needs ONE of GEMINI_API_KEY (has a free tier),
+// ANTHROPIC_API_KEY or OPENAI_API_KEY in Vercel > Project > Settings > Environment Variables.
 import { buildPrompt, FALLBACK_REPLY, LIMIT_REPLY } from "./_prompt.js";
 
 const MESSAGES_PER_HOUR = 30;
@@ -61,6 +61,23 @@ async function askOpenAI(prompt) {
   return data.choices?.[0]?.message?.content || "";
 }
 
+// Google Gemini through its OpenAI-compatible endpoint. Free tier via aistudio.google.com.
+async function askGemini(prompt) {
+  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${process.env.GEMINI_API_KEY}` },
+    body: JSON.stringify({
+      model: process.env.GEMINI_MODEL || "gemini-3.5-flash",
+      max_tokens: 400,
+      response_format: { type: "json_object" },
+      messages: [{ role: "user", content: prompt }],
+    }),
+  });
+  if (!res.ok) throw new Error(`Gemini ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content || "";
+}
+
 function parseAnswer(text) {
   const match = text.match(/\{[\s\S]*\}/);
   if (match) {
@@ -94,8 +111,9 @@ export async function POST(request) {
     let text;
     if (process.env.ANTHROPIC_API_KEY) text = await askAnthropic(prompt);
     else if (process.env.OPENAI_API_KEY) text = await askOpenAI(prompt);
+    else if (process.env.GEMINI_API_KEY) text = await askGemini(prompt);
     else {
-      console.error("Amanda Bot: no ANTHROPIC_API_KEY or OPENAI_API_KEY set");
+      console.error("Amanda Bot: no GEMINI_API_KEY, ANTHROPIC_API_KEY or OPENAI_API_KEY set");
       return Response.json({ reply: FALLBACK_REPLY, suggestBooking: false });
     }
     return Response.json(parseAnswer(text));
