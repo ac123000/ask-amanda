@@ -35,7 +35,7 @@ export const INTRO_SCREENS = [
     image: AMANDA.notebook,
     point: 4,
     headlineParts: ["Transferring or picking a major? Ooh, I ", "love", " this stuff 🧡"],
-    body: "I once helped students transfer to Ivy League schools. School stuff and career stuff both count.",
+    body: "I ran a startup that helped students get into Ivy League schools. Top clubs too: I was a club president myself!",
   },
   {
     id: "point-5",
