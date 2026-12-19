@@ -62,17 +62,22 @@ async function askOpenAI(prompt) {
 }
 
 // Google Gemini through its OpenAI-compatible endpoint. Free tier via aistudio.google.com.
-async function askGemini(prompt) {
+// Flash-Lite with low "thinking" keeps replies fast; a 20s cap stops visitors waiting forever.
+async function askGemini(prompt, { lowThinking = true } = {}) {
+  const body = {
+    model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+    max_tokens: 2048,
+    response_format: { type: "json_object" },
+    messages: [{ role: "user", content: prompt }],
+  };
+  if (lowThinking) body.reasoning_effort = "low";
   const res = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${process.env.GEMINI_API_KEY}` },
-    body: JSON.stringify({
-      model: process.env.GEMINI_MODEL || "gemini-3.5-flash",
-      max_tokens: 4096, // Gemini "thinks" first and that counts toward this limit
-      response_format: { type: "json_object" },
-      messages: [{ role: "user", content: prompt }],
-    }),
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(20000),
   });
+  if (res.status === 400 && lowThinking) return askGemini(prompt, { lowThinking: false }); // model without that option
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${await res.text()}`);
   const data = await res.json();
   return data.choices?.[0]?.message?.content || "";
@@ -108,8 +113,10 @@ export async function GET(request) {
   const p = provider();
   if (!p) return Response.json({ ok: false, provider: "none", error: "No GEMINI_API_KEY / ANTHROPIC_API_KEY / OPENAI_API_KEY set (remember to Redeploy after adding it)" });
   try {
-    const text = await p.ask('Reply with exactly this JSON: {"reply":"ok","suggest_booking":false}');
-    return Response.json({ ok: Boolean(text.trim()), provider: p.name, sample: text.slice(0, 200) });
+    const started = Date.now();
+    const full = new URL(request.url).searchParams.has("full");
+    const text = await p.ask(full ? buildPrompt([], "Who is Amanda a good fit for?") : 'Reply with exactly this JSON: {"reply":"ok","suggest_booking":false}');
+    return Response.json({ ok: Boolean(text.trim()), provider: p.name, seconds: (Date.now() - started) / 1000, sample: text.slice(0, 400) });
   } catch (error) {
     return Response.json({ ok: false, provider: p.name, error: String(error.message).slice(0, 500) });
   }
