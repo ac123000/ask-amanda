@@ -51,17 +51,17 @@ export default function WhyAmandaDialog({ open, onOpenChange, onReplayIntro }) {
               interviewer smile.
             </p>
             <p>
-              Of course, I&rsquo;ve also been the nervous candidate. I got interviews or offers at 3 of 5 top investment
-              banks and 2 of 3 top consulting firms. I remember refreshing my inbox about a hundred times a day and
-              really wishing I had someone to just ask. Now I get to be that someone for you.
+              I know the candidate side really well too. I got interviews or offers at 3 of 5 top investment banks and 2
+              of 3 top consulting firms. Not luck, just a lot of prep, and now I get to share all of it with you.
             </p>
             <p>
               Along the way I tried banking, trading, research and marketing, and now I&rsquo;m a PM (promoted, yay!).
               Each one was totally different, so I can tell you what they&rsquo;re actually like.
             </p>
             <p>
-              School stuff is my thing too: transferring, picking a major, or just figuring out what you like. I once
-              helped a student transfer to the Ivy League. School and career both count!
+              School stuff is my thing too: applications, transferring, picking a major, even getting into competitive
+              clubs. I&rsquo;ve helped lots of students get into Ivy League schools, and yep, I was a club president
+              myself!
             </p>
             <p>
               And my secret weapon: <span className="marker">friends in basically every industry</span>. Wondering what
