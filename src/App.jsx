@@ -9,27 +9,24 @@ import FramedBox from "@/components/amanda/FramedBox";
 import AmandaBot from "@/components/bot/AmandaBot";
 import IntroOverlay from "@/components/intro/IntroOverlay";
 import WhyAmandaDialog from "@/components/amanda/WhyAmandaDialog";
-import { BACKGROUND, INTRO_SEEN_KEY } from "@/lib/amandaConfig";
+import { BACKGROUND } from "@/lib/amandaConfig";
 
 export default function App() {
-  const [introOpen, setIntroOpen] = useState(false);
+  // The intro plays on every visit; visitors can skip it from the top-right corner.
+  const [introOpen, setIntroOpen] = useState(true);
   const [whyOpen, setWhyOpen] = useState(false);
 
   useEffect(() => {
-    try {
-      if (!localStorage.getItem(INTRO_SEEN_KEY)) setIntroOpen(true);
-    } catch {
-      setIntroOpen(true);
-    }
     track("page_view", { page: "home" });
   }, []);
 
+  const skipIntro = (screen) => {
+    setIntroOpen(false);
+    track("intro_skip", { screen });
+    window.scrollTo({ top: 0 });
+  };
+
   const finishIntro = () => {
-    try {
-      localStorage.setItem(INTRO_SEEN_KEY, "1");
-    } catch {
-      /* private mode: the intro simply shows again next visit */
-    }
     setIntroOpen(false);
     track("intro_complete");
     window.scrollTo({ top: 0 });
@@ -73,7 +70,7 @@ export default function App() {
           setIntroOpen(true);
         }}
       />
-      <IntroOverlay open={introOpen} onFinish={finishIntro} />
+      <IntroOverlay open={introOpen} onFinish={finishIntro} onSkip={skipIntro} />
     </>
   );
 }
